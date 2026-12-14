@@ -1,23 +1,13 @@
 # verilog_biosignal_f
-# ESP32 + MPU6050 Wearable Motion & Alert Firmware
+# Verilog RTL 4-Tap Moving-Average Biosignal Filter
 
-Real-time wearable motion monitoring firmware built and verified in **Wokwi** using an **ESP32** microcontroller, an **MPU6050** 6-axis IMU over **I2C**, and a 3-sample Moving Average DSP filter.
+Synthesizable 16-bit 4-tap Moving Average FIR filter in Verilog HDL for suppressing high-frequency motion noise in wearable biosignals (PPG / accelerometer).
 
 ## Key Features
-- **I2C Register-Level Acquisition:** Non-blocking 100 Hz (`millis()`) sampling from MPU6050 slave address `0x68` (power wake-up `0x6B`, accelerometer burst read from `0x3B`).
-- **Digital Signal Processing:** 3-sample Moving Average filter on g-force magnitude (`raw / 16384.0`) to suppress brief motion spikes.
-- **Fall / Impact Alert:** Triggers an alert LED on `GPIO 2` when filtered acceleration exceeds `1.80 g`, with live execution profiling via `micros()`.
-
-## Virtual Wiring (Wokwi)
-| MPU6050 / LED Pin | ESP32 Pin |
-| :--- | :--- |
-| `VCC` | `3V3` |
-| `GND` | `GND` |
-| `SDA` | `GPIO 21` |
-| `SCL` | `GPIO 22` |
-| Alert LED (`+` via 220Ω) | `GPIO 2` |
+- **Streaming Interface:** `valid_in` / `valid_out` handshake at 1 sample per clock cycle (100 MHz testbench).
+- **Zero-Multiplier Scaling:** Uses 18-bit (`WIDTH+2`) overflow-safe summation and bit-shift division (`>> 2`).
+- **Verification:** Self-checking testbench with transient spike injection (`400` noise spike suppressed), verified in Icarus Verilog and EPWave.
 
 ## Files
-- `sketch.ino` — ESP32 firmware with I2C driver, Moving Average DSP, and alert logic
-- `diagram.json` — Wokwi virtual circuit configuration
-ilter
+- `moving_avg_filter.v` — Parameterized RTL filter module
+- `tb_moving_avg.v` — Testbench with simulated noisy sensor trace
